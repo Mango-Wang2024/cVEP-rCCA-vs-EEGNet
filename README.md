@@ -6,14 +6,22 @@ on public c-VEP EEG data. The CCA decoders are built exactly as in the live game
 
 **Status:** all three experiments are done (lean settings, see Limits).
 
-## Main result
+| Experiment | Question | Result |
+|---|---|---|
+| [1. Replicate](#experiment-1-does-our-pipeline-reproduce-the-published-numbers) | Does our rCCA match the published numbers? | Yes, 84.2 % vs 85.2 % published |
+| [2. Same person](#experiment-2-same-person-more-and-more-calibration-data) | rCCA vs EEGNet with growing calibration data | rCCA wins at every point |
+| [3. New people](#experiment-3-new-people) | rCCA vs EEGNet on people not seen in training | rCCA wins |
+
+## Main result (Experiments 2 and 3)
 
 ![Final comparison](results/figures/final_comparison.png)
 
 **rCCA beats EEGNet at every amount of calibration data, within a person and for new people.**
 All differences are significant (paired Wilcoxon over 30 people, p <= 0.001).
 
-Within person (Experiment 2), trial accuracy, mean +- SE over 30 people, chance 5.3 %:
+## Experiment 2: same person, more and more calibration data
+
+Trial accuracy, mean +- SE over 30 people, chance 5.3 %. Calibration from blocks 1-4, test on block 5.
 
 | Calibration | rCCA @2.1 s | EEGNet @2.1 s | rCCA @4.2 s | EEGNet @4.2 s |
 |---|---|---|---|---|
@@ -23,7 +31,9 @@ Within person (Experiment 2), trial accuracy, mean +- SE over 30 people, chance 
 | 76 trials (5.3 min)    | 88.8 +- 3.5 | 74.9 +- 3.2 | 94.4 +- 2.1 | 86.5 +- 2.4 |
 | 76 trials x 16.8 s (21 min) | 87.7 +- 3.5 | 74.2 +- 3.0 | 94.4 +- 2.0 | 86.7 +- 2.4 |
 
-New people (Experiment 3, 5 folds, 24 train / 6 test):
+## Experiment 3: new people
+
+5 folds, 24 people for training, 6 for testing.
 
 | Own data of new person | rCCA @2.1 s | EEGNet @2.1 s | urCCA @2.1 s | rCCA @4.2 s | EEGNet @4.2 s | urCCA @4.2 s |
 |---|---|---|---|---|---|---|
@@ -34,7 +44,8 @@ New people (Experiment 3, 5 folds, 24 train / 6 test):
 With 0 trials, rCCA and EEGNet are trained on the 24 other people; urCCA uses no training at all.
 With 5 or 20 trials, rCCA is fitted on the new person only and EEGNet is the pooled model fine-tuned.
 
-What the numbers say:
+## What the numbers say
+
 - rCCA needs very little data: 21 s of calibration already gives 78 % at 2.1 s.
 - EEGNet keeps improving with data and gets within 8 points at 4.2 s, but never catches up.
 - An rCCA model trained on other people works without any calibration (75 % at 4.2 s) and beats zero-training urCCA (57 %).
