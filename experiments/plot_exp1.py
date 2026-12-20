@@ -19,8 +19,8 @@ fig, ax = plt.subplots(1, 2, figsize=(11, 4.2), dpi=150)
 labels = ["39.9 s", "126 s", "39.9 min"]
 x = np.arange(3)
 sets = [("Published (Thielen 2021)", PUB_2021, None, C["pub"])]
-for name, df, key in [("This study, paper settings", paper, "paper"), ("This study, live-system settings without delay", nodelay, "nodelay"),
-                      ("This study, live-system settings with 0.15 s delay", live, "live")]:
+for name, df, key in [("This study, 2–30 Hz band-pass, 120 Hz (as Thielen 2021)", paper, "paper"), ("This study, 6–40 Hz band-pass, 60 Hz", nodelay, "nodelay"),
+                      ("This study, 6–40 Hz band-pass, 60 Hz, 0.15 s delay", live, "live")]:
     d = df[(df.decoder == "rCCA") & (df.decode_s == 2.1)].sort_values("calib_s")
     sets.append((name, d.mean_acc.values * 100, d.se.values * 100, C[key]))
 w = 0.2
@@ -30,7 +30,7 @@ for i, (name, m, se, col) in enumerate(sets):
         ax[0].text(xi, 3, f"{mi:.0f}", ha="center", color="white", fontsize=8)
 ax[0].set_xticks(x, labels); ax[0].set_xlabel("Calibration data"); ax[0].set_ylabel("Accuracy at 2.1 s (%)")
 ax[0].set_title("rCCA (calibrated), 19 targets, 30 people", fontsize=10); ax[0].set_ylim(0, 100)
-ax[0].legend(fontsize=7.5, loc="lower center", bbox_to_anchor=(0.5, -0.42), ncol=2, frameon=False)
+ax[0].legend(fontsize=7.5, loc="lower center", bbox_to_anchor=(0.5, -0.62), ncol=1, frameon=False)
 
 for dec, pub, ls, what in [("urCCA", "e1", "-", "each trial decoded alone"), ("urCCA cumulative", "ec", "--", "learning across trials")]:
     d = paper[paper.decoder == dec].sort_values("decode_s")
@@ -41,7 +41,7 @@ ax[1].axhline(100 / 19, color="#cccccc", lw=0.8); ax[1].text(31.5, 100 / 19 + 1.
 ax[1].set_xscale("log"); ax[1].set_xticks([2.1, 4.2, 10.5, 31.5], ["2.1", "4.2", "10.5", "31.5"]); ax[1].minorticks_off()
 ax[1].set_xlabel("EEG used per trial (s)"); ax[1].set_ylabel("Accuracy (%)"); ax[1].set_ylim(0, 100)
 ax[1].set_title("urCCA (zero training)", fontsize=10)
-ax[1].legend(fontsize=7.5, loc="lower center", bbox_to_anchor=(0.5, -0.42), ncol=2, frameon=False, handlelength=4.5)
+ax[1].legend(fontsize=7.5, loc="lower center", bbox_to_anchor=(0.5, -0.62), ncol=1, frameon=False, handlelength=4.5)
 for a in ax:
     a.spines[["top", "right"]].set_visible(False); a.grid(axis="y", color="#eeeeee"); a.set_axisbelow(True)
 fig.tight_layout()

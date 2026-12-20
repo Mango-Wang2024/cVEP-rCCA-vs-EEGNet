@@ -65,7 +65,7 @@ Source: <https://public.data.ru.nl/dcc/DSC_2018.00122_448_v3/>
 **Findings.**
 - rCCA reproduces the published accuracy within 1.1 percentage points (84.2 / 86.8 / 86.9 % versus 85.2 / 87.3 / 88.0 %).
 - urCCA follows the published zero-training curve (Thielen et al. 2024).
-- The filter settings of our live system (6-40 Hz, 60 Hz sampling) perform as well as the paper settings.
+- The filter settings of our live system (6-40 Hz, 60 Hz sampling) perform as well as the original settings of Thielen et al. 2021 (2-30 Hz, 120 Hz sampling).
   The 0.15 s marker delay of the live system is specific to its hardware and must not be applied to this dataset.
 
 ## Experiment 2: same person, increasing calibration data
