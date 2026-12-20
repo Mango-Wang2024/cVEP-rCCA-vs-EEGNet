@@ -1,0 +1,13 @@
+# Settings of the live game decoder (cVEP-Unity configs/decoder_unity.toml)
+name = "live"
+highpass_hz = 6.0
+highpass_order = 2
+lowpass_hz = 40.0
+lowpass_order = 6
+notch_hz = 50.0
+sfreq = 60
+tmin_s = 0.15
+event = "contrast"
+onset_event = true
+encoding_length_s = 0.3
+n_classes = 19
