@@ -9,7 +9,8 @@ signal to work out which target the person is looking at. (c-VEP = code-modulate
 Two kinds of decoder exist. The classical one, reconvolution canonical correlation analysis (rCCA),
 is told the flicker codes in advance. A deep neural network such as EEGNet has to learn everything from data.
 
-**This repository tests which of the two works better, and how much calibration data each one needs.**
+**The decoders studied here are the ones behind a live c-VEP game BCI ([Game-BCI](https://github.com/Mango-Wang2024/Game-BCI)).
+This repository tests which of the two decoder types works better, and how much calibration data each one needs.**
 Both decoders get the same public dataset of 30 people, the same calibration data and the same test trials,
 so the comparison is fair. It consists of three experiments: first we check that our rCCA reproduces
 published results, then we compare the decoders for the same person, and finally for new people.
@@ -47,8 +48,8 @@ The predicted bit sequence is correlated with all 19 codes and the best match is
 **d**, Design of the three experiments. All decoders are scored by trial accuracy (chance 5.3 %).
 
 Both decoders receive exactly the same calibration trials and are scored on exactly the same test trials.
-The rCCA and urCCA models are configured as in our live c-VEP game BCI
-([cVEP-Unity](https://github.com/Mango-Wang2024/cVEP-Unity)), using the `pyntbci` library.
+The rCCA and urCCA models are configured as in the live c-VEP game BCI
+([Game-BCI](https://github.com/Mango-Wang2024/Game-BCI)), using the `pyntbci` library.
 
 **Data.** Thielen et al. 2021: 30 people, 8 EEG channels at 512 Hz, 5 blocks of 20 trials, 31.5 s per trial, licence CC0.
 One code is excluded as in the original paper, leaving 19 targets and 95 trials per person.
@@ -139,6 +140,15 @@ cvep/         load_thielen.py, decoders.py (rCCA, urCCA), eegnet.py, common.py
 experiments/  exp1_replicate.py, exp2_within.py, exp3_cross.py, plot_exp1.py, plot_final.py, plot_method.py
 results/      predictions, summaries, tables and figures
 ```
+
+## Related repositories
+
+This comparison grew out of a working c-VEP game BCI, in which a player steers a game by looking at flickering tiles.
+
+| Repository | Content |
+|---|---|
+| [Game-BCI](https://github.com/Mango-Wang2024/Game-BCI) | the game: Unity front end with 16 flickering targets |
+| [cVEP-Unity](https://github.com/Mango-Wang2024/cVEP-Unity) | the real-time decoder (rCCA / urCCA) and the EEG streaming pipeline used by the game |
 
 ## References
 
