@@ -1,0 +1,13 @@
+# Live game settings, but without the 0.15 s marker delay (that delay belongs to the game hardware, not to this dataset)
+name = "live_no_delay"
+highpass_hz = 6.0
+highpass_order = 2
+lowpass_hz = 40.0
+lowpass_order = 6
+notch_hz = 50.0
+sfreq = 60
+tmin_s = 0.0
+event = "contrast"
+onset_event = true
+encoding_length_s = 0.3
+n_classes = 19
