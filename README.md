@@ -35,37 +35,16 @@ published results, then we compare the decoders for the same person, and finally
 
 ## Method
 
-```mermaid
-flowchart LR
-    A["Public dataset<br/>Thielen et al. 2021<br/>30 people, 8 EEG channels"] --> B["Preprocessing<br/>2-30 Hz band-pass<br/>resample to 120 Hz"]
-    B --> C["rCCA / urCCA"]
-    B --> D["EEGNet"]
-    C --> E["Predicted target<br/>(1 of 19 codes)"]
-    D --> E
-    E --> F["Trial accuracy<br/>predicted vs cued target<br/>chance = 5.3 %"]
-```
+![Method overview](results/figures/method_overview.png)
 
-**Task.** In each trial a person looks at one of 19 targets. Every target flickers with its own binary
-Gold code (126 bits at 60 Hz, one cycle = 2.1 s). The decoder must tell from the EEG which target was looked at.
-
-**Decoders.**
-
-```mermaid
-flowchart LR
-    subgraph R["rCCA: uses the known code structure"]
-        direction LR
-        r1["EEG trial"] --> r2["Spatial filter<br/>(learned)"]
-        r3["19 codes"] --> r4["Predicted response per code<br/>= code events * learned<br/>0.3 s brain response"]
-        r2 --> r5["Correlate,<br/>take the best code"]
-        r4 --> r5
-    end
-    subgraph N["EEGNet: learns from windows"]
-        direction LR
-        n1["0.3 s EEG window<br/>at every video frame"] --> n2["EEGNet"]
-        n2 --> n3["Predicted code bit<br/>per frame"]
-        n3 --> n4["Correlate bit sequence<br/>with 19 codes,<br/>take the best code"]
-    end
-```
+**Figure 1. Method overview, drawn from real data of one person.**
+**a**, Paradigm. Each of the 19 targets flickers with its own binary Gold code (126 bits at 60 Hz, one cycle = 2.1 s).
+In every trial the person is told which target to look at; this cued target is the label.
+**b**, rCCA knows the codes. It learns one spatial filter and one short brain response per flash type, predicts the
+response to every candidate code, and selects the code with the highest correlation.
+**c**, EEGNet receives a 0.3 s window at every video frame and predicts the code bit shown at that frame.
+The predicted bit sequence is correlated with all 19 codes and the best match is selected.
+**d**, Design of the three experiments. All decoders are scored by trial accuracy (chance 5.3 %).
 
 Both decoders receive exactly the same calibration trials and are scored on exactly the same test trials.
 The rCCA and urCCA models are configured as in our live c-VEP game BCI
@@ -150,13 +129,14 @@ python experiments/plot_exp1.py
 python experiments/exp2_within.py                                    # about 35 min on 4 CPU cores
 python experiments/exp3_cross.py                                     # about 15 min
 python experiments/plot_final.py
+python experiments/plot_method.py                                   # Figure 1
 ```
 
 ```
 data/         download.py, checksums.sha256 (raw data is not stored in git)
 configs/      paper.toml, live.toml, live_no_delay.toml, eegnet.toml
 cvep/         load_thielen.py, decoders.py (rCCA, urCCA), eegnet.py, common.py
-experiments/  exp1_replicate.py, exp2_within.py, exp3_cross.py, plot_exp1.py, plot_final.py
+experiments/  exp1_replicate.py, exp2_within.py, exp3_cross.py, plot_exp1.py, plot_final.py, plot_method.py
 results/      predictions, summaries, tables and figures
 ```
 
