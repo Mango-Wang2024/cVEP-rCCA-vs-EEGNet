@@ -1,123 +1,169 @@
-# cvep-rcca-vs-deep
+# Reconvolution CCA versus EEGNet for c-VEP decoding
 
-Fair comparison of reconvolution CCA (rCCA, urCCA) and a small deep network (EEGNet)
-on public c-VEP EEG data. The CCA decoders are built exactly as in the live game BCI
-([cVEP-Unity](https://github.com/Mango-Wang2024/cVEP-Unity)).
+## What this repository does
 
-**Status:** all three experiments are done (lean settings, see Limits).
+A c-VEP brain-computer interface lets a person select a target on a screen just by looking at it.
+Each target flickers with its own binary code, and a **decoder** reads the electroencephalography (EEG)
+signal to work out which target the person is looking at. (c-VEP = code-modulated visual evoked potential.)
 
-| Experiment | Question | Result |
+Two kinds of decoder exist. The classical one, reconvolution canonical correlation analysis (rCCA),
+is told the flicker codes in advance. A deep neural network such as EEGNet has to learn everything from data.
+
+**This repository tests which of the two works better, and how much calibration data each one needs.**
+Both decoders get the same public dataset of 30 people, the same calibration data and the same test trials,
+so the comparison is fair. It consists of three experiments: first we check that our rCCA reproduces
+published results, then we compare the decoders for the same person, and finally for new people.
+
+| Abbreviation | Full name | Role here |
 |---|---|---|
-| [1. Replicate](#experiment-1-does-our-pipeline-reproduce-the-published-numbers) | Does our rCCA match the published numbers? | Yes, 84.2 % vs 85.2 % published |
-| [2. Same person](#experiment-2-same-person-more-and-more-calibration-data) | rCCA vs EEGNet with growing calibration data | rCCA wins at every point |
-| [3. New people](#experiment-3-new-people) | rCCA vs EEGNet on people not seen in training | rCCA wins |
+| rCCA | reconvolution canonical correlation analysis | classical decoder, needs calibration data |
+| urCCA | unsupervised (zero-training) rCCA | classical decoder, no calibration |
+| EEGNet | compact convolutional neural network for EEG (Lawhern et al. 2018) | deep-learning decoder |
 
-## Main result (Experiments 2 and 3)
+## Summary
 
-![Final comparison](results/figures/final_comparison.png)
+**Question.** Given the same data and the same amount of calibration, does a small deep network decode c-VEP better than rCCA?
 
-**rCCA beats EEGNet at every amount of calibration data, within a person and for new people.**
-All differences are significant (paired Wilcoxon over 30 people, p <= 0.001).
+**Answer.** No. rCCA is more accurate at every calibration amount, for the same person and for new people
+(paired Wilcoxon signed-rank test over 30 people, p ≤ 0.001 in every condition).
 
-## Experiment 2: same person, more and more calibration data
+| | Experiment | Question | Outcome |
+|---|---|---|---|
+| 1 | [Replication](#experiment-1-replication) | Does our pipeline reproduce the published rCCA accuracy? | Yes: 84.2 % vs 85.2 % published |
+| 2 | [Same person](#experiment-2-same-person-increasing-calibration-data) | How does accuracy grow with calibration data? | rCCA ahead at every point |
+| 3 | [New people](#experiment-3-new-people) | How well do the decoders transfer to unseen people? | rCCA ahead, also with zero calibration |
 
-Trial accuracy, mean +- SE over 30 people, chance 5.3 %. Calibration from blocks 1-4, test on block 5.
+## Method
 
-| Calibration | rCCA @2.1 s | EEGNet @2.1 s | rCCA @4.2 s | EEGNet @4.2 s |
-|---|---|---|---|---|
-| 5 trials (21 s)        | 78.2 +- 4.7 | 42.5 +- 4.3 | 86.8 +- 4.1 | 53.0 +- 5.0 |
-| 20 trials (1.4 min)    | 86.7 +- 3.7 | 63.7 +- 3.9 | 92.6 +- 2.7 | 77.4 +- 3.5 |
-| 40 trials (2.8 min)    | 87.2 +- 3.8 | 68.4 +- 4.0 | 93.3 +- 2.5 | 83.9 +- 3.0 |
-| 76 trials (5.3 min)    | 88.8 +- 3.5 | 74.9 +- 3.2 | 94.4 +- 2.1 | 86.5 +- 2.4 |
-| 76 trials x 16.8 s (21 min) | 87.7 +- 3.5 | 74.2 +- 3.0 | 94.4 +- 2.0 | 86.7 +- 2.4 |
+```mermaid
+flowchart LR
+    A["Public dataset<br/>Thielen et al. 2021<br/>30 people, 8 EEG channels"] --> B["Preprocessing<br/>2-30 Hz band-pass<br/>resample to 120 Hz"]
+    B --> C["rCCA / urCCA"]
+    B --> D["EEGNet"]
+    C --> E["Predicted target<br/>(1 of 19 codes)"]
+    D --> E
+    E --> F["Trial accuracy<br/>predicted vs cued target<br/>chance = 5.3 %"]
+```
 
-## Experiment 3: new people
+**Task.** In each trial a person looks at one of 19 targets. Every target flickers with its own binary
+Gold code (126 bits at 60 Hz, one cycle = 2.1 s). The decoder must tell from the EEG which target was looked at.
 
-5 folds, 24 people for training, 6 for testing.
+**Decoders.**
 
-| Own data of new person | rCCA @2.1 s | EEGNet @2.1 s | urCCA @2.1 s | rCCA @4.2 s | EEGNet @4.2 s | urCCA @4.2 s |
-|---|---|---|---|---|---|---|
-| 0 trials        | 65.4 +- 5.2 | 33.2 +- 4.7 | 26.8 +- 3.7 | 74.7 +- 4.8 | 43.7 +- 5.3 | 57.0 +- 5.7 |
-| 5 trials (21 s) | 78.2 +- 4.7 | 51.2 +- 4.5 | | 86.8 +- 4.1 | 66.8 +- 3.6 | |
-| 20 trials (84 s)| 86.7 +- 3.7 | 60.7 +- 4.3 | | 92.6 +- 2.7 | 75.6 +- 3.7 | |
+```mermaid
+flowchart LR
+    subgraph R["rCCA: uses the known code structure"]
+        direction LR
+        r1["EEG trial"] --> r2["Spatial filter<br/>(learned)"]
+        r3["19 codes"] --> r4["Predicted response per code<br/>= code events * learned<br/>0.3 s brain response"]
+        r2 --> r5["Correlate,<br/>take the best code"]
+        r4 --> r5
+    end
+    subgraph N["EEGNet: learns from windows"]
+        direction LR
+        n1["0.3 s EEG window<br/>at every video frame"] --> n2["EEGNet"]
+        n2 --> n3["Predicted code bit<br/>per frame"]
+        n3 --> n4["Correlate bit sequence<br/>with 19 codes,<br/>take the best code"]
+    end
+```
 
-With 0 trials, rCCA and EEGNet are trained on the 24 other people; urCCA uses no training at all.
-With 5 or 20 trials, rCCA is fitted on the new person only and EEGNet is the pooled model fine-tuned.
+Both decoders receive exactly the same calibration trials and are scored on exactly the same test trials.
+The rCCA and urCCA models are configured as in our live c-VEP game BCI
+([cVEP-Unity](https://github.com/Mango-Wang2024/cVEP-Unity)), using the `pyntbci` library.
 
-## What the numbers say
+**Data.** Thielen et al. 2021: 30 people, 8 EEG channels at 512 Hz, 5 blocks of 20 trials, 31.5 s per trial, licence CC0.
+One code is excluded as in the original paper, leaving 19 targets and 95 trials per person.
+Source: <https://public.data.ru.nl/dcc/DSC_2018.00122_448_v3/>
 
-- rCCA needs very little data: 21 s of calibration already gives 78 % at 2.1 s.
-- EEGNet keeps improving with data and gets within 8 points at 4.2 s, but never catches up.
-- An rCCA model trained on other people works without any calibration (75 % at 4.2 s) and beats zero-training urCCA (57 %).
-- Pre-training EEGNet on other people helps with 5 trials (67 % vs 53 % from scratch at 4.2 s), not with 20.
+## Experiment 1: replication
 
-How EEGNet is used (Option B): a 0.3 s window (8 channels) predicts the code bit of that video frame;
-the predicted bit sequence is correlated with all 19 codes and the best match is the decision.
+**Purpose.** Check that our loading, preprocessing and rCCA reproduce published results before comparing anything.
 
-## Limits
-
-- Lean protocol: one fixed test block (block 5), calibration trials taken in recording order, one random seed.
-- EEGNet settings (3000 steps, lr 1e-3) were chosen on 4 people using blocks 1-4 only; fine-tuning settings were not tuned.
-- Experiments 2 and 3 use only the first 4.2 s of each trial (except the 21 min point).
-- Paper preprocessing (2-30 Hz, 120 Hz) for all decoders.
-
-## Data
-
-Thielen et al. 2021, 30 people, 8 EEG channels, 512 Hz, 20 Gold codes, 5 blocks x 20 trials of 31.5 s, CC0.
-<https://public.data.ru.nl/dcc/DSC_2018.00122_448_v3/>
-Data were provided (in part) by the Radboud University, Nijmegen, The Netherlands.
-
-## Experiment 1: does our pipeline reproduce the published numbers?
+**Design.** Leave-one-block-out cross-validation, three calibration amounts, decision after 2.1 s, as in the original paper.
 
 ![Experiment 1](results/figures/exp1_replication.png)
 
-rCCA, trial accuracy at 2.1 s, 19 targets, leave one block out, mean over 30 people:
+**Findings.**
+- rCCA reproduces the published accuracy within 1.1 percentage points (84.2 / 86.8 / 86.9 % versus 85.2 / 87.3 / 88.0 %).
+- urCCA follows the published zero-training curve (Thielen et al. 2024).
+- The filter settings of our live system (6-40 Hz, 60 Hz sampling) perform as well as the paper settings.
+  The 0.15 s marker delay of the live system is specific to its hardware and must not be applied to this dataset.
 
-| Calibration data | Published (Thielen 2021) | Ours, paper settings | Ours, live settings without delay | Ours, live settings with 0.15 s delay |
-|---|---|---|---|---|
-| 39.9 s   | 85.2 % | 84.2 % | 83.9 % | 56.6 % |
-| 126 s    | 87.3 % | 86.8 % | 85.6 % | 60.9 % |
-| 39.9 min | 88.0 % | 86.9 % | 86.9 % | 64.3 % |
+## Experiment 2: same person, increasing calibration data
 
-urCCA (zero training), paper settings, compared with CCA e1 / ec of Thielen 2024 (arXiv 2403.15521, different filter and sampling rate):
+**Purpose.** Compare how quickly each decoder learns from one person's calibration data.
 
-| EEG per trial | urCCA ours | e1 published | urCCA cumulative ours | ec published |
-|---|---|---|---|---|
-| 2.1 s  | 26.6 % | 29 % | 37.3 % | 52 % |
-| 4.2 s  | 57.8 % | 59 % | 71.3 % | 86 % |
-| 10.5 s | 82.6 % | 85 % | 96.8 % | 96 % |
-| 31.5 s | 95.3 % | 96 % | 97.6 % | 97 % |
+**Design.** Calibration on the first N trials of blocks 1-4, test on block 5. Five calibration amounts from 21 s to 21 min.
 
-Findings:
-- rCCA is within 1.1 percentage points of the published numbers (pass criterion was 3).
-- The live band and rate (6-40 Hz, 60 Hz, contrast events) work as well as the paper settings.
-- The 0.15 s marker delay of the live game must not be applied to this dataset. It compensates
-  a hardware lag of the game setup; here it shifts the response window and costs about 25 points.
-- Our cumulative urCCA always learns from its own guess; it is below the published "ec" at short trials.
+![Experiment 2](results/figures/exp2_within_person.png)
 
-## Reproduce
+**Findings.**
+- rCCA reaches 78 % with only 21 s of calibration and saturates after about 1.4 min.
+- EEGNet improves steadily with more data and comes within 8 points at 4.2 s, but does not catch up.
+- Four times more data per trial (21 min point) does not improve either decoder further.
+
+## Experiment 3: new people
+
+**Purpose.** Test transfer to people who were not part of the training data.
+
+**Design.** 5-fold cross-validation over people (24 for training, 6 for testing). The new person contributes
+0, 5 or 20 own trials. With 0 trials, rCCA and EEGNet are trained on the 24 other people and urCCA uses no training.
+With 5 or 20 trials, rCCA is fitted on the new person only and EEGNet is the pooled model fine-tuned on these trials.
+
+![Experiment 3](results/figures/exp3_new_people.png)
+
+**Findings.**
+- An rCCA model trained on other people works without any calibration: 75 % at 4.2 s, above urCCA (57 %) and EEGNet (44 %).
+- With 5 or 20 own trials, rCCA stays 17 to 27 points ahead of the fine-tuned EEGNet.
+- Pre-training on other people helps EEGNet when very little own data exists (67 % versus 53 % from scratch with 5 trials at 4.2 s).
+
+## Conclusion
+
+rCCA is given the stimulus codes and only has to learn one short brain response and one spatial filter,
+so a few seconds of data are enough. EEGNet has to discover this structure from data and stays behind at
+every calibration amount tested. For c-VEP with limited calibration data, rCCA remains the stronger choice;
+a network that is given the code structure is the natural next step.
+
+## Limitations
+
+- Reduced protocol for Experiments 2 and 3: one fixed test block, calibration trials in recording order, one random seed.
+- EEGNet training settings were selected on 4 people using blocks 1-4 only; fine-tuning settings were not tuned.
+- Experiments 2 and 3 use the first 4.2 s of each trial (16.8 s for the 21 min point).
+
+## Reproducibility
+
+Every single prediction is stored, together with settings, package versions and run time.
+
+| Folder | Content |
+|---|---|
+| `results/exp1_*`, `results/exp2_within`, `results/exp3_cross` | `trials.csv` (all predictions), `per_subject.csv`, `summary.csv`, `run.json` |
+| `results/table_exp2.csv`, `results/table_exp3.csv` | mean, standard error and p-values per condition |
+| `results/figures` | the figures above |
 
 ```
 pip install -r requirements.txt
-python data/download.py                       # 1.8 GB, verified with SHA256
-python experiments/exp1_replicate.py --config configs/paper.toml
+python data/download.py                                              # 1.8 GB, verified with SHA256
+python experiments/exp1_replicate.py --config configs/paper.toml     # about 8 min
 python experiments/exp1_replicate.py --config configs/live_no_delay.toml
 python experiments/exp1_replicate.py --config configs/live.toml
 python experiments/plot_exp1.py
-python experiments/exp2_within.py             # about 35 min on 4 CPU cores
-python experiments/exp3_cross.py              # about 15 min
+python experiments/exp2_within.py                                    # about 35 min on 4 CPU cores
+python experiments/exp3_cross.py                                     # about 15 min
 python experiments/plot_final.py
 ```
 
-Each run writes a folder in `results/`: `trials.csv` (every prediction), `per_subject.csv`,
-`summary.csv` and `run.json` (settings, package versions, commit, run time).
-
-## Layout
-
 ```
-data/         download.py, checksums.sha256 (raw data is not in git)
+data/         download.py, checksums.sha256 (raw data is not stored in git)
 configs/      paper.toml, live.toml, live_no_delay.toml, eegnet.toml
-cvep/         load_thielen.py (loader + preprocessing), decoders.py (rCCA, urCCA), eegnet.py
+cvep/         load_thielen.py, decoders.py (rCCA, urCCA), eegnet.py, common.py
 experiments/  exp1_replicate.py, exp2_within.py, exp3_cross.py, plot_exp1.py, plot_final.py
-results/      saved predictions, summaries and figures
+results/      predictions, summaries, tables and figures
 ```
+
+## References
+
+- Thielen J., Marsman P., Farquhar J., Desain P. (2021). From full calibration to zero training for a code-modulated visual evoked potentials brain-computer interface. *Journal of Neural Engineering* 18, 056007. <https://doi.org/10.1088/1741-2552/abecef>
+- Thielen J. et al. (2024). Learning to learn: zero-training c-VEP decoding. arXiv:2403.15521. <https://arxiv.org/abs/2403.15521>
+- Lawhern V. et al. (2018). EEGNet: a compact convolutional neural network for EEG-based brain-computer interfaces. *Journal of Neural Engineering* 15, 056013. <https://doi.org/10.1088/1741-2552/aace8c>
+
+Data were provided (in part) by the Radboud University, Nijmegen, The Netherlands.
