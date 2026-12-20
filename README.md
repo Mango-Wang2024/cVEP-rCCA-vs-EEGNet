@@ -9,8 +9,8 @@ signal to work out which target the person is looking at. (c-VEP = code-modulate
 Two kinds of decoder exist. The classical one, reconvolution canonical correlation analysis (rCCA),
 is told the flicker codes in advance. A deep neural network such as EEGNet has to learn everything from data.
 
-**The decoders studied here are the ones behind a live c-VEP game BCI ([Game-BCI](https://github.com/Mango-Wang2024/Game-BCI)).
-This repository tests which of the two decoder types works better, and how much calibration data each one needs.**
+The decoders studied here are the ones behind a live c-VEP game BCI ([Game-BCI](https://github.com/Mango-Wang2024/Game-BCI)).
+**This repository tests which of the two decoder types works better, and how much calibration data each one needs.**
 Both decoders get the same public dataset of 30 people, the same calibration data and the same test trials,
 so the comparison is fair. It consists of three experiments: first we check that our rCCA reproduces
 published results, then we compare the decoders for the same person, and finally for new people.
