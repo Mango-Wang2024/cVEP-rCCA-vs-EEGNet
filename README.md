@@ -152,8 +152,8 @@ This comparison grew out of a working c-VEP game BCI, in which a player steers a
 
 ## References
 
-- Thielen J., Marsman P., Farquhar J., Desain P. (2021). From full calibration to zero training for a code-modulated visual evoked potentials brain-computer interface. *Journal of Neural Engineering* 18, 056007. <https://doi.org/10.1088/1741-2552/abecef>
-- Thielen J. et al. (2024). Learning to learn: zero-training c-VEP decoding. arXiv:2403.15521. <https://arxiv.org/abs/2403.15521>
+- Thielen J., Marsman P., Farquhar J., Desain P. (2021). From full calibration to zero training for a code-modulated visual evoked potentials for brain-computer interface. *Journal of Neural Engineering* 18, 056007. <https://doi.org/10.1088/1741-2552/abecef>
+- Thielen J., Sosulski J., Tangermann M. (2024). Exploring new territory: calibration-free decoding for c-VEP BCI. arXiv:2403.15521. <https://arxiv.org/abs/2403.15521>
 - Lawhern V. et al. (2018). EEGNet: a compact convolutional neural network for EEG-based brain-computer interfaces. *Journal of Neural Engineering* 15, 056013. <https://doi.org/10.1088/1741-2552/aace8c>
 
 Data were provided (in part) by the Radboud University, Nijmegen, The Netherlands.
