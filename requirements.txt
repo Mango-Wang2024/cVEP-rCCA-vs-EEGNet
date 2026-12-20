@@ -1,0 +1,10 @@
+# pyntbci must stay below 1.9.0: urCCA (the zero-training decoder) was removed in 1.9.0.
+pyntbci==1.8.3
+mne==1.13.2
+h5py==3.16.0
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.10.0
+pandas==3.1.2
+matplotlib==3.11.2
+torch==2.16.0

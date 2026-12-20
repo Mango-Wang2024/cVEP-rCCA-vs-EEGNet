@@ -1,0 +1,13 @@
+# Settings of Thielen et al. 2021 (J. Neural Eng., doi 10.1088/1741-2552/abecef)
+name = "paper"
+highpass_hz = 2.0
+highpass_order = 2
+lowpass_hz = 30.0
+lowpass_order = 6
+notch_hz = 0.0
+sfreq = 120
+tmin_s = 0.0
+event = "duration"
+onset_event = true
+encoding_length_s = 0.3
+n_classes = 19            # the paper drops code 20

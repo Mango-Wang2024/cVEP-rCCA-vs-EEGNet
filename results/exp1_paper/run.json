@@ -1,0 +1,70 @@
+{
+  "config": {
+    "name": "paper",
+    "highpass_hz": 2.0,
+    "highpass_order": 2,
+    "lowpass_hz": 30.0,
+    "lowpass_order": 6,
+    "notch_hz": 0.0,
+    "sfreq": 120,
+    "tmin_s": 0.0,
+    "event": "duration",
+    "onset_event": true,
+    "encoding_length_s": 0.3,
+    "n_classes": 19
+  },
+  "calib_s": [
+    39.9,
+    126.0,
+    2394.0
+  ],
+  "decode_s": [
+    2.1,
+    4.2,
+    10.5,
+    31.5
+  ],
+  "subjects": [
+    "sub-01",
+    "sub-02",
+    "sub-03",
+    "sub-04",
+    "sub-05",
+    "sub-06",
+    "sub-07",
+    "sub-08",
+    "sub-09",
+    "sub-10",
+    "sub-11",
+    "sub-12",
+    "sub-13",
+    "sub-14",
+    "sub-15",
+    "sub-16",
+    "sub-17",
+    "sub-18",
+    "sub-19",
+    "sub-20",
+    "sub-21",
+    "sub-22",
+    "sub-23",
+    "sub-24",
+    "sub-25",
+    "sub-26",
+    "sub-27",
+    "sub-28",
+    "sub-29",
+    "sub-30"
+  ],
+  "runtime_s": 494.9,
+  "git_commit": "4a57c9e461992894c3dd1416cc9cc615dde3dd77",
+  "python": "3.13.18",
+  "versions": {
+    "pyntbci": "1.8.3",
+    "mne": "1.13.2",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.10.0",
+    "pandas": "3.1.2"
+  }
+}
