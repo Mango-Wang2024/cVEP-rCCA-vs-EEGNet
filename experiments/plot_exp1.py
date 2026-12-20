@@ -13,7 +13,7 @@ nodelay = pd.read_csv(R / "exp1_live_no_delay" / "summary.csv")
 live = pd.read_csv(R / "exp1_live" / "summary.csv")
 PUB_2021 = [85.2, 87.3, 88.0]                      # Thielen 2021, Table 1, n-train, 2.1 s
 PUB_2024 = {"e1": [29, 59, 85, 96], "ec": [52, 86, 96, 97]}  # Thielen 2024, Table 1
-C = {"pub": "#9aa5b1", "paper": "#2f6f9f", "nodelay": "#4f9d8f", "live": "#d08c60"}
+C = {"pub": "#A9B4C2", "paper": "#27496D", "nodelay": "#1B9E8A", "live": "#8E7CC3"}
 
 fig, ax = plt.subplots(1, 2, figsize=(11, 4.2), dpi=150)
 labels = ["39.9 s", "126 s", "39.9 min"]

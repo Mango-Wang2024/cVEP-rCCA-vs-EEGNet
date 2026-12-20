@@ -9,7 +9,7 @@ import pandas as pd
 from scipy.stats import wilcoxon
 
 R = Path("results")
-C = {"rCCA": "#2f6f9f", "EEGNet": "#d08c60", "urCCA": "#4f9d8f"}
+C = {"rCCA": "#27496D", "EEGNet": "#1B9E8A", "urCCA": "#8E7CC3"}
 CHANCE = 100 / 19
 
 
